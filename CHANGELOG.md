@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.1 — 2026-11-30
+
+### Fixed
+
+- Creating a team and its owner membership run in one transaction (`TeamService`). A refused owner membership (join guard, unknown role) no longer leaves a team behind that nobody can administer.
+- `TeamCreated` is now dispatched inside that transaction, before the commit, not after it. A listener that acts on `TeamCreated` runs before the team is committed, and a rollback does not undo what it already did.
+- Team mails: one send per recipient. A refused address no longer stops the mails to the recipients after it; each failure is logged with the recipient.
+- Control Panel "install mail templates": when nothing can be written (email templates addon missing, integration switched off, or the collection manager missing) the page shows an error with a new message instead of a success toast reading "0 mail templates written".
+- `teams:import` prints the JSON parse error when the file is not valid JSON.
+- Logs a warning instead of dropping silently: webhook-manager not bound yet on a pass, no webhook trigger registered for a team event (the event is not forwarded), a table the Wiring page counts from is missing.
+
+### Upgrading
+
+- No migration, no new config key, Control Panel bundle unchanged. Patch: no API changes; the one behaviour change is the dispatch timing of `TeamCreated` described above.
+
 ## 0.5.0 — 2026-11-15
 
 ### Added: more than one role per member
